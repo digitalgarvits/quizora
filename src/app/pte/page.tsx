@@ -16,24 +16,24 @@ export default function PtePage() {
   return (
     <PublicPageShell>
       <SubpageHero
-        breadcrumb="PTE Academic"
-        eyebrow="PTE Academic Preparation"
-        title="Master Every PTE Academic Question Type."
-        description="Structured practice across Speaking, Writing, Reading, and Listening with focused mock tests and clear progress tracking."
+        breadcrumb="PTE Academic Engine"
+        eyebrow="Built for PTE Coaching Institutes"
+        title="Deliver Complete PTE Academic Mock Tests Under Your Brand."
+        description="License our computer-based PTE engine covering Speaking, Writing, Reading, and Listening so your institute can assign drills and track student scores."
         actions={
           <>
             <Link
-              href="/student/tests"
+              href="/login?role=institute&mode=register"
               className="inline-flex items-center gap-2 rounded-lg bg-[#3157C8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2646A8]"
             >
-              Explore PTE Tests
+              Register Your Institute
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/login?role=student"
+              href="/pricing"
               className="inline-flex items-center rounded-lg border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4D] hover:bg-slate-50"
             >
-              Student Login
+              View Institute Plans
             </Link>
           </>
         }
@@ -113,17 +113,17 @@ export default function PtePage() {
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-200">
               <Clock className="h-3.5 w-3.5" /> Ready for Exam Day
             </span>
-            <h2 className="text-2xl font-bold">Practise PTE Mock Tests Online</h2>
+            <h2 className="text-2xl font-bold">Launch PTE Mock Tests for Your Batches</h2>
             <p className="text-sm text-blue-100/85">
-              Sign in to the Student Portal to browse assigned PTE Academic mock drills and review
-              instant scoring rules.
+              Register your coaching institute, get approved, and give your students full PTE
+              Academic mock tests inside your own branded portal.
             </p>
           </div>
           <Link
-            href="/student/tests"
+            href="/login?role=institute&mode=register"
             className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4D] hover:bg-blue-50"
           >
-            Launch Student Portal <ArrowRight className="h-4 w-4 text-[#3157C8]" />
+            Register Institute <ArrowRight className="h-4 w-4 text-[#3157C8]" />
           </Link>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Globe, Mail } from "lucide-react";
+import { Globe, Mail } from "lucide-react";
 import { QuizoraLogo } from "@/components/brand/QuizoraLogo";
 import { QUIZORA_BRAND } from "@/config/brand";
 import { MarketingHeader } from "./MarketingHeader";
@@ -29,27 +29,25 @@ export function SiteFooter() {
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-200 mb-3">
-              Platform
+              Software
             </h4>
             <ul className="space-y-2 text-xs text-blue-100/80">
-              <li><Link href="/ielts" className="hover:text-white">IELTS Preparation</Link></li>
-              <li><Link href="/pte" className="hover:text-white">PTE Academic</Link></li>
-              <li><Link href="/features" className="hover:text-white">Features</Link></li>
               <li><Link href="/for-institutes" className="hover:text-white">For Institutes</Link></li>
-              <li><Link href="/pricing" className="hover:text-white">Pricing</Link></li>
+              <li><Link href="/features" className="hover:text-white">Platform Features</Link></li>
+              <li><Link href="/ielts" className="hover:text-white">IELTS Engine</Link></li>
+              <li><Link href="/pte" className="hover:text-white">PTE Engine</Link></li>
+              <li><Link href="/pricing" className="hover:text-white">Institute Plans</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-200 mb-3">
-              Workspaces
+              Portals
             </h4>
             <ul className="space-y-2 text-xs text-blue-100/80">
-              <li><Link href="/login?role=student" className="hover:text-white">Student Login</Link></li>
+              <li><Link href="/login?role=institute&mode=register" className="hover:text-white">Register Institute</Link></li>
               <li><Link href="/login?role=institute" className="hover:text-white">Institute Login</Link></li>
-              <li><Link href="/student" className="hover:text-white">Student Dashboard</Link></li>
-              <li><Link href="/institute" className="hover:text-white">Institute CMS</Link></li>
-              <li><Link href="/super-admin" className="hover:text-white">Super Admin Demo</Link></li>
+              <li><Link href="/login?role=student" className="hover:text-white">Student Login (via Institute)</Link></li>
             </ul>
           </div>
 
@@ -78,19 +76,6 @@ export function SiteFooter() {
 export function PublicPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#172033]">
-      <div className="bg-[#0B1F4D] text-white text-xs">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="font-medium text-blue-100">
-            Quizora — Dedicated IELTS &amp; PTE preparation and white-label institute software.
-          </p>
-          <Link
-            href="/contact"
-            className="font-semibold text-white hover:underline inline-flex items-center gap-1"
-          >
-            Book Free Demo <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
-      </div>
       <MarketingHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />

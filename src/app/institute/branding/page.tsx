@@ -10,7 +10,6 @@ import {
   Link2,
   Lock,
   Palette,
-  RotateCcw,
   Save,
   ShieldCheck,
   Upload,
@@ -26,7 +25,6 @@ import {
   loadWebsiteSettings,
   syncInstituteBrandingToPlatform,
 } from "@/lib/platform-store";
-import { INSTITUTE_PRESETS } from "@/lib/seed-data";
 import { BRAND_COLOR_PRESETS } from "@/lib/theme";
 import type { InstituteConfig } from "@/types";
 import type { ManagedInstitute, WebsiteSettings } from "@/types/platform";
@@ -50,7 +48,7 @@ function sanitizeDomain(val: string): string {
 }
 
 export default function InstituteBrandingPage() {
-  const { institute, updateInstitute, applyInstitutePreset, notify } = useApp();
+  const { institute, updateInstitute, notify } = useApp();
   const entitlements = useInstituteEntitlements(institute.shortCode);
   const [draft, setDraft] = useState<InstituteConfig>(institute);
   const [platformSettings, setPlatformSettings] = useState<WebsiteSettings>(
@@ -210,45 +208,7 @@ export default function InstituteBrandingPage() {
       role="institute"
       title="Settings"
       subtitle="Manage your white-label website, subdomain, custom domain, logo, color theme, and contact details"
-      actions={
-        <button
-          type="button"
-          onClick={() => {
-            applyInstitutePreset(INSTITUTE_PRESETS[0]);
-            setDraft(INSTITUTE_PRESETS[0]);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset Default
-        </button>
-      }
     >
-      {/* Quick Presets */}
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-slate-500 mr-1">Quick Templates:</span>
-        {INSTITUTE_PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => {
-              applyInstitutePreset(p);
-              setDraft(p);
-            }}
-            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all bg-white cursor-pointer ${
-              institute.id === p.id
-                ? "border-[var(--brand)] ring-2 ring-[var(--brand-soft)] text-slate-900"
-                : "border-slate-200 text-slate-600 hover:border-slate-300"
-            }`}
-          >
-            <span
-              className="h-3 w-3 rounded-full"
-              style={{ backgroundColor: p.primaryColor }}
-            />
-            {p.name}
-          </button>
-        ))}
-      </div>
 
       <div className="grid xl:grid-cols-12 gap-6 items-start">
         {/* Customization Form */}
@@ -484,11 +444,11 @@ export default function InstituteBrandingPage() {
                   <input
                     type="text"
                     value={draft.shortCode}
-                    onChange={(e) =>
-                      setDraft((d) => ({ ...d, shortCode: e.target.value.toUpperCase() }))
-                    }
-                    className="ring-brand w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono uppercase"
+                    readOnly
+                    disabled
+                    className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-sm font-mono uppercase text-slate-500 cursor-not-allowed"
                   />
+                  <p className="text-[10px] text-slate-400 mt-1">Assigned by Super Admin</p>
                 </div>
               </div>
 
@@ -679,17 +639,13 @@ export default function InstituteBrandingPage() {
                   className="ring-brand w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
                 />
               </div>
-              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer pt-1">
-                <input
-                  type="checkbox"
-                  checked={draft.allowSelfRegistration}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, allowSelfRegistration: e.target.checked }))
-                  }
-                  className="h-4 w-4 accent-[var(--brand)]"
-                />
-                Allow students to self-register using the Institute Code
-              </label>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[11px] text-slate-600">
+                Student self-registration is disabled platform-wide. Add or remove students inside{" "}
+                <Link href="/institute/students" className="font-semibold text-[#3157C8] hover:underline">
+                  Students
+                </Link>
+                .
+              </div>
             </div>
 
             <div className="pt-4 border-t border-slate-100 flex justify-end">

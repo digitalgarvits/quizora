@@ -1,6 +1,9 @@
 export { StudentSidebar } from "./StudentSidebar";
 export type { StudentMenuKey, StudentSidebarProps } from "./StudentSidebar";
 
+export { StudentShell } from "./StudentShell";
+export type { StudentShellProps } from "./StudentShell";
+
 export { StudentTopHeader } from "./StudentTopHeader";
 export type { StudentTopHeaderProps } from "./StudentTopHeader";
 

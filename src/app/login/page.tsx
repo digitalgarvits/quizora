@@ -319,22 +319,22 @@ function LoginFormContent() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 pt-2">
-                  <Link
-                    href="/super-admin/institutes"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#3157C8] py-2.5 text-xs font-semibold text-white hover:bg-[#2646A8]"
-                  >
-                    Open Super Admin to Approve →
-                  </Link>
                   <button
                     type="button"
                     onClick={() => {
                       setSubmittedInst(null);
                       setMode("login");
                     }}
-                    className="w-full rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="w-full rounded-xl bg-[#3157C8] py-2.5 text-xs font-semibold text-white hover:bg-[#2646A8] cursor-pointer"
                   >
                     Back to Sign In
                   </button>
+                  <Link
+                    href="/"
+                    className="w-full inline-flex items-center justify-center rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Return to Home
+                  </Link>
                 </div>
               </div>
             ) : (

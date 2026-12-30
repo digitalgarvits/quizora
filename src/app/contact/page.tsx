@@ -231,17 +231,17 @@ export default function ContactPage() {
                   email has been sent yet. Summary captured below:
                 </p>
                 <div className="max-w-md mx-auto rounded-xl border border-[#E5EAF1] bg-[#F5F7FA] p-4 text-left text-xs space-y-1.5 text-[#475569]">
-                  <p><strong className="text-[#0B1F4D]">Inquiry Type:</strong> {mode === "institute" ? "Institute Demo" : "Student Support"}</p>
+                  <p><strong className="text-[#0B1F4D]">Inquiry Type:</strong> {mode === "institute" ? "New Institute Demo" : "Partner Institute Support"}</p>
                   <p><strong className="text-[#0B1F4D]">Email:</strong> {email}</p>
                   {institute && <p><strong className="text-[#0B1F4D]">Institute:</strong> {institute}</p>}
                   <p><strong className="text-[#0B1F4D]">Exam Focus:</strong> {focus}</p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <Link
-                    href={mode === "institute" ? "/institute" : "/student"}
+                    href="/login?role=institute&mode=register"
                     className="rounded-lg bg-[#3157C8] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#2646A8]"
                   >
-                    Open {mode === "institute" ? "Institute CMS" : "Student Portal"} Demo
+                    Register Your Institute
                   </Link>
                   <button
                     type="button"
@@ -290,7 +290,7 @@ export default function ContactPage() {
                           : "text-[#475569] hover:text-[#0B1F4D]"
                       )}
                     >
-                      Student Help
+                      Partner Support
                     </button>
                   </div>
                 </div>
@@ -453,39 +453,39 @@ export default function ContactPage() {
 
             <div className="rounded-2xl bg-[#0B1F4D] text-white p-6 space-y-4">
               <div>
-                <h3 className="text-base font-bold">Want to Explore Right Now?</h3>
+                <h3 className="text-base font-bold">Ready to Get Started?</h3>
                 <p className="text-xs text-blue-100/85 mt-1">
-                  Open any Quizora workspace immediately with realistic IELTS &amp; PTE demo data.
+                  Apply for an institute account, compare plans, or sign in to your approved portal.
                 </p>
               </div>
               <div className="space-y-2">
                 <Link
-                  href="/student"
-                  className="flex items-center justify-between rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 px-4 py-2.5 text-xs font-semibold transition-colors"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-blue-200" />
-                    Student Dashboard Demo
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-blue-200" />
-                </Link>
-                <Link
-                  href="/institute"
+                  href="/login?role=institute&mode=register"
                   className="flex items-center justify-between rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 px-4 py-2.5 text-xs font-semibold transition-colors"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-blue-200" />
-                    Institute CMS Demo
+                    Register Your Institute
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-blue-200" />
                 </Link>
                 <Link
-                  href="/super-admin"
+                  href="/pricing"
                   className="flex items-center justify-between rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 px-4 py-2.5 text-xs font-semibold transition-colors"
                 >
                   <span className="inline-flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-blue-200" />
-                    Super Admin Console
+                    View Institute Plans
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-blue-200" />
+                </Link>
+                <Link
+                  href="/login?role=institute"
+                  className="flex items-center justify-between rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 px-4 py-2.5 text-xs font-semibold transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <GraduationCap className="h-4 w-4 text-blue-200" />
+                    Institute Admin Login
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-blue-200" />
                 </Link>

@@ -25,6 +25,7 @@ export default function SuperAdminPlansPage() {
   const [institutes, setInstitutes] = useState<ManagedInstitute[]>(INITIAL_MANAGED_INSTITUTES);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [deletePlanTarget, setDeletePlanTarget] = useState<SubscriptionPlanDef | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pName, setPName] = useState("");
   const [pPrice, setPPrice] = useState(149);
@@ -144,7 +145,9 @@ export default function SuperAdminPlansPage() {
     const next = plans.filter((p) => p.id !== id);
     setPlans(next);
     savePlans(next);
+    window.dispatchEvent(new Event("quizora-entitlements-updated"));
     notify("Plan deleted", "Removed from the owner plan catalog.", "info");
+    setDeletePlanTarget(null);
   };
 
   return (
@@ -221,7 +224,7 @@ export default function SuperAdminPlansPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(p.id)}
+                        onClick={() => setDeletePlanTarget(p)}
                         className="p-1.5 rounded-lg text-[#64748B] hover:bg-red-50 hover:text-[#DC5555] cursor-pointer"
                         title="Delete plan"
                       >
@@ -407,6 +410,52 @@ export default function SuperAdminPlansPage() {
             />
           </div>
         </form>
+      </Modal>
+
+      {/* Safe Delete Plan Confirmation Modal */}
+      <Modal
+        open={Boolean(deletePlanTarget)}
+        onClose={() => setDeletePlanTarget(null)}
+        title="Delete Subscription Plan?"
+        description={
+          deletePlanTarget
+            ? `Are you sure you want to delete "${deletePlanTarget.name}" ($${deletePlanTarget.priceMonthly}/mo)?`
+            : ""
+        }
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setDeletePlanTarget(null)}
+              className="rounded-lg border border-[#E5EAF1] px-4 py-2 text-xs cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => deletePlanTarget && handleDelete(deletePlanTarget.id)}
+              className="rounded-lg bg-[#DC5555] px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+            >
+              Delete Plan
+            </button>
+          </>
+        }
+      >
+        {deletePlanTarget && (
+          <p className="text-xs text-[#64748B]">
+            {institutes.filter((i) => i.planId === deletePlanTarget.id).length > 0 ? (
+              <>
+                <strong className="text-[#DC5555]">Warning:</strong>{" "}
+                {institutes.filter((i) => i.planId === deletePlanTarget.id).length} institute(s)
+                are currently subscribed to this plan. Consider archiving it instead if you want to
+                stop new signups while preserving existing subscribers.
+              </>
+            ) : (
+              "No institutes are currently subscribed to this plan. It will be removed from /institute/billing."
+            )}
+          </p>
+        )}
       </Modal>
     </SuperAdminShell>
   );

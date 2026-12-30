@@ -100,7 +100,7 @@ export function BrandingAndPricingSections() {
                 Illustrative Dummy Pricing
               </p>
               <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#172033]">
-                Plans for Students &amp; Coaching Institutes
+                Plans for Coaching Institutes Only
               </h2>
               <p className="mt-1.5 text-sm text-[#64748B]">
                 Example pricing tiers displayed for product preview only—no live payment checkout.

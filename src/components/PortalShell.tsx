@@ -368,10 +368,10 @@ export function PortalShell({
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                 <Link
-                  href="/super-admin/institutes"
+                  href="/contact"
                   className="rounded-lg bg-[#3157C8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2646A8]"
                 >
-                  Open Super Admin to Approve →
+                  Contact Support
                 </Link>
                 <button
                   type="button"

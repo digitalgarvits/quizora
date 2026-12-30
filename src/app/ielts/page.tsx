@@ -17,24 +17,24 @@ export default function IeltsPage() {
   return (
     <PublicPageShell>
       <SubpageHero
-        breadcrumb="IELTS Preparation"
-        eyebrow="IELTS Academic & General Training"
-        title="Prepare for IELTS with Structured Mock Tests."
-        description="Dedicated sectional drills, full-length timed mock exams, and clear score tracking across Listening, Reading, Writing, and Speaking."
+        breadcrumb="IELTS Exam Engine"
+        eyebrow="Built for IELTS Coaching Institutes"
+        title="Deliver Structured IELTS Mock Tests Under Your Own Brand."
+        description="Equip your coaching institute with ready-to-run IELTS Academic & General Training modules across Listening, Reading, Writing, and Speaking."
         actions={
           <>
             <Link
-              href="/student/listening/ielts-listen-cam-style-1"
+              href="/login?role=institute&mode=register"
               className="inline-flex items-center gap-2 rounded-lg bg-[#3157C8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2646A8]"
             >
-              Try Sample Listening Mock
+              Register Your Institute
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/student/tests"
+              href="/pricing"
               className="inline-flex items-center rounded-lg border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4D] hover:bg-slate-50"
             >
-              Browse All Tests
+              View Institute Plans
             </Link>
           </>
         }
@@ -137,8 +137,8 @@ export default function IeltsPage() {
                       ))}
                     </ul>
                   </div>
-                  <Link href="/student/tests" className="text-xs font-semibold text-[#3157C8] hover:underline">
-                    Start {mod.title} →
+                  <Link href="/for-institutes" className="text-xs font-semibold text-[#3157C8] hover:underline">
+                    Offer {mod.title} to Students →
                   </Link>
                 </div>
               );

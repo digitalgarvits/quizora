@@ -169,6 +169,18 @@ export default function SuperAdminTestsPage() {
     setFormOpen(false);
   };
 
+  const handleToggleStatus = (t: PlatformTest) => {
+    const nextStatus: "Published" | "Draft" = t.status === "Published" ? "Draft" : "Published";
+    const next = tests.map((item) => (item.id === t.id ? { ...item, status: nextStatus } : item));
+    setTests(next);
+    savePlatformTests(next);
+    notify(
+      nextStatus === "Published" ? "Test published" : "Moved to draft",
+      `"${t.title}" is now ${nextStatus.toLowerCase()}.`,
+      "info"
+    );
+  };
+
   const handleDeleteTest = (id: string) => {
     const next = tests.filter((t) => t.id !== id);
     setTests(next);
@@ -326,16 +338,19 @@ export default function SuperAdminTestsPage() {
                       )}
                     </td>
                     <td className="px-5 py-3.5">
-                      <span
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(t)}
                         className={cn(
-                          "inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold",
+                          "inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold cursor-pointer transition-opacity hover:opacity-80",
                           t.status === "Published"
                             ? "bg-[#ECFDF5] text-[#16A36A] border-emerald-200"
                             : "bg-slate-100 text-slate-600 border-slate-200"
                         )}
+                        title="Click to toggle Published / Draft"
                       >
                         {t.status}
-                      </span>
+                      </button>
                     </td>
                     <td className="px-5 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">

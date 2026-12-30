@@ -42,7 +42,7 @@ const PAGE_TITLES: Record<StudentMenuKey, string> = {
 
 export default function StudentDashboardHomePage() {
   const router = useRouter();
-  const { notify } = useApp();
+  const { institute, logout, notify } = useApp();
 
   const [activeNav, setActiveNav] = useState<StudentMenuKey>("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -76,26 +76,23 @@ export default function StudentDashboardHomePage() {
 
   const handleSelectNav = (key: StudentMenuKey) => {
     if (key === "logout") {
-      notify("Signed out (demo)", "Returning to the login screen.", "info");
+      logout();
+      notify("Signed out", "Returning to the student login screen.", "info");
       router.push("/login?role=student");
       return;
     }
+    const routes: Record<Exclude<StudentMenuKey, "logout">, string> = {
+      dashboard: "/student",
+      training: "/student/training",
+      explore: "/student/tests",
+      "my-tests": "/student/my-tests",
+      ranking: "/student/ranking",
+      statistics: "/student/results",
+      profile: "/student/profile",
+      settings: "/student/settings",
+    };
     setActiveNav(key);
-    if (key === "explore") {
-      router.push("/student/tests");
-      return;
-    }
-    if (key === "statistics") {
-      router.push("/student/results");
-      return;
-    }
-    if (key === "my-tests") {
-      document.getElementById("popular-tests")?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    if (key !== "dashboard") {
-      notify(`${PAGE_TITLES[key]}`, "Module preview active on the Student Dashboard.", "info");
-    }
+    router.push(routes[key]);
   };
 
   const handleExploreCta = (target: string) => {
@@ -143,6 +140,8 @@ export default function StudentDashboardHomePage() {
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        instituteName={institute.name}
+        instituteCode={institute.shortCode}
       />
 
       <div

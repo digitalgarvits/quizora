@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Globe, Plus, Search } from "lucide-react";
+import { Edit3, Globe, Plus, Search, Trash2 } from "lucide-react";
 import { SuperAdminShell } from "@/components/SuperAdminShell";
 import { Modal } from "@/components/ui/Modal";
 import { useApp } from "@/context/AppContext";
@@ -33,6 +33,18 @@ export default function SuperAdminInstitutesPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ManagedInstitute["status"]>("All");
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingInst, setEditingInst] = useState<ManagedInstitute | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ManagedInstitute | null>(null);
+
+  // Edit form
+  const [eName, setEName] = useState("");
+  const [eEmail, setEEmail] = useState("");
+  const [eSubdomain, setESubdomain] = useState("");
+  const [eCustomDomain, setECustomDomain] = useState("");
+  const [eDomainStatus, setEDomainStatus] = useState<"Not Connected" | "Pending DNS" | "Verified">("Not Connected");
+  const [eColor, setEColor] = useState("#3157C8");
+  const [ePlanId, setEPlanId] = useState("plan-growth");
+  const [eStatus, setEStatus] = useState<ManagedInstitute["status"]>("Active");
 
   // Add Institute form
   const [iName, setIName] = useState("");
@@ -119,6 +131,7 @@ export default function SuperAdminInstitutesPage() {
     );
     setInstitutes(next);
     saveManagedInstitutes(next);
+    window.dispatchEvent(new Event("quizora-entitlements-updated"));
     notify(
       nextStatus === "Active" ? "Institute approved!" : `Institute ${nextStatus}`,
       target
@@ -128,12 +141,68 @@ export default function SuperAdminInstitutesPage() {
     );
   };
 
+  const openEditModal = (inst: ManagedInstitute) => {
+    setEditingInst(inst);
+    setEName(inst.name);
+    setEEmail(inst.ownerEmail);
+    setESubdomain(inst.domain.split(".")[0] || inst.code.toLowerCase());
+    setECustomDomain(inst.customDomain || "");
+    setEDomainStatus(inst.domainStatus || "Not Connected");
+    setEColor(inst.brandColor);
+    setEPlanId(inst.planId);
+    setEStatus(inst.status);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingInst || !eName.trim()) return;
+    const slug = (eSubdomain.trim() || editingInst.code).toLowerCase().replace(/[^a-z0-9-]/g, "");
+    const cleanCustom = eCustomDomain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/.*$/, "");
+
+    const next = institutes.map((inst) =>
+      inst.id === editingInst.id
+        ? {
+            ...inst,
+            name: eName.trim(),
+            ownerEmail: eEmail.trim() || inst.ownerEmail,
+            domain: `${slug}.${baseDomain}`,
+            customDomain: cleanCustom || undefined,
+            domainStatus: cleanCustom ? eDomainStatus : ("Not Connected" as const),
+            brandColor: eColor,
+            logoText: eName.trim().slice(0, 2).toUpperCase(),
+            planId: ePlanId,
+            status: eStatus,
+          }
+        : inst
+    );
+    setInstitutes(next);
+    saveManagedInstitutes(next);
+    window.dispatchEvent(new Event("quizora-entitlements-updated"));
+    notify("Partner updated", `Saved changes for ${eName.trim()}.`, "success");
+    setEditingInst(null);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    const next = institutes.filter((inst) => inst.id !== deleteTarget.id);
+    setInstitutes(next);
+    saveManagedInstitutes(next);
+    window.dispatchEvent(new Event("quizora-entitlements-updated"));
+    notify("Partner removed", `Deleted ${deleteTarget.name} (${deleteTarget.code}).`, "info");
+    setDeleteTarget(null);
+  };
+
   const pendingCount = institutes.filter((i) => i.status === "Pending Approval").length;
 
   const handleChangePlan = (instId: string, planId: string) => {
     const next = institutes.map((inst) => (inst.id === instId ? { ...inst, planId } : inst));
     setInstitutes(next);
     saveManagedInstitutes(next);
+    window.dispatchEvent(new Event("quizora-entitlements-updated"));
     const plan = plans.find((p) => p.id === planId);
     notify("Plan updated", `Assigned ${plan?.name || "plan"} to partner.`, "success");
   };
@@ -351,6 +420,22 @@ export default function SuperAdminInstitutesPage() {
                             </button>
                           </>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(inst)}
+                          className="inline-flex items-center justify-center rounded-lg border border-[#E5EAF1] bg-white p-1.5 text-[#64748B] hover:text-[#3157C8] hover:bg-[#EFF3FC] cursor-pointer align-middle"
+                          title="Edit partner & domain"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(inst)}
+                          className="inline-flex items-center justify-center rounded-lg border border-[#E5EAF1] bg-white p-1.5 text-[#64748B] hover:text-[#DC5555] hover:bg-red-50 cursor-pointer align-middle"
+                          title="Remove partner institute"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </td>
                     </tr>
                   );
@@ -507,6 +592,202 @@ export default function SuperAdminInstitutesPage() {
             </select>
           </div>
         </form>
+      </Modal>
+
+      {/* Edit Partner Modal */}
+      <Modal
+        open={Boolean(editingInst)}
+        onClose={() => setEditingInst(null)}
+        title={`Edit Partner — ${editingInst?.code || ""}`}
+        description="Owner control to override partner details, plan, status, subdomain, or DNS verification."
+        size="md"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setEditingInst(null)}
+              className="rounded-lg border border-[#E5EAF1] px-4 py-2 text-xs cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="edit-partner-form"
+              className="rounded-lg bg-[#3157C8] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Save Changes
+            </button>
+          </>
+        }
+      >
+        <form id="edit-partner-form" onSubmit={handleSaveEdit} className="space-y-3">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                Institute Name
+              </label>
+              <input
+                type="text"
+                required
+                value={eName}
+                onChange={(e) => setEName(e.target.value)}
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                Owner Email
+              </label>
+              <input
+                type="email"
+                required
+                value={eEmail}
+                onChange={(e) => setEEmail(e.target.value)}
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-3 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                Subdomain
+              </label>
+              <div className="flex items-center rounded-lg border border-[#E5EAF1] overflow-hidden">
+                <input
+                  type="text"
+                  value={eSubdomain}
+                  onChange={(e) => setESubdomain(e.target.value.toLowerCase())}
+                  className="h-9 flex-1 px-3 text-sm font-mono focus:outline-none"
+                />
+                <span className="h-9 px-2.5 bg-[#F8FAFC] border-l border-[#E5EAF1] text-xs font-mono text-[#64748B] flex items-center">
+                  .{baseDomain}
+                </span>
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                Custom Domain
+              </label>
+              <input
+                type="text"
+                value={eCustomDomain}
+                onChange={(e) => setECustomDomain(e.target.value)}
+                placeholder="portal.academy.com"
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-3 text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                DNS Status
+              </label>
+              <select
+                value={eDomainStatus}
+                onChange={(e) =>
+                  setEDomainStatus(
+                    e.target.value as "Not Connected" | "Pending DNS" | "Verified"
+                  )
+                }
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-2 text-xs"
+              >
+                <option value="Not Connected">Not Connected</option>
+                <option value="Pending DNS">Pending DNS</option>
+                <option value="Verified">Verified</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                Plan
+              </label>
+              <select
+                value={ePlanId}
+                onChange={(e) => setEPlanId(e.target.value)}
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-2 text-xs"
+              >
+                {plans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                Account Status
+              </label>
+              <select
+                value={eStatus}
+                onChange={(e) => setEStatus(e.target.value as ManagedInstitute["status"])}
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-2 text-xs"
+              >
+                <option value="Pending Approval">Pending Approval</option>
+                <option value="Active">Active</option>
+                <option value="Trial">Trial</option>
+                <option value="Suspended">Suspended</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+              Brand Color
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={eColor}
+                onChange={(e) => setEColor(e.target.value)}
+                className="h-9 w-11 rounded-lg border border-[#E5EAF1] p-0.5 cursor-pointer"
+              />
+              <input
+                type="text"
+                value={eColor}
+                onChange={(e) => setEColor(e.target.value)}
+                className="h-9 w-32 rounded-lg border border-[#E5EAF1] px-2.5 text-xs font-mono"
+              />
+            </div>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Remove Partner Institute?"
+        description={
+          deleteTarget
+            ? `Are you sure you want to permanently remove "${deleteTarget.name}" (${deleteTarget.code}) from your platform?`
+            : ""
+        }
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="rounded-lg border border-[#E5EAF1] px-4 py-2 text-xs cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmDelete}
+              className="rounded-lg bg-[#DC5555] px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+            >
+              Remove Partner
+            </button>
+          </>
+        }
+      >
+        <p className="text-xs text-[#64748B]">
+          This removes the tenant from the active partner list in Super Admin. In Step 2 (MongoDB),
+          this will archive or delete all linked student records safely.
+        </p>
       </Modal>
     </SuperAdminShell>
   );

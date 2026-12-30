@@ -12,7 +12,8 @@ export function MarketingFooter() {
           <div className="lg:col-span-2 space-y-3">
             <QuizoraLogo size="md" showTagline />
             <p className="text-xs text-[#64748B] leading-relaxed max-w-xs">
-              {QUIZORA_BRAND.description}
+              White-label IELTS &amp; PTE examination software licensed exclusively to coaching
+              institutes to manage their students under their own brand.
             </p>
             <div className="space-y-1 pt-1 text-xs text-[#64748B]">
               <p className="flex items-center gap-1.5">
@@ -28,26 +29,25 @@ export function MarketingFooter() {
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-[#172033] mb-3">
-              Preparation
+              Software
             </h4>
             <ul className="space-y-2 text-xs text-[#64748B]">
-              <li><a href="#ielts" className="hover:text-[#172033]">IELTS Preparation</a></li>
-              <li><a href="#pte" className="hover:text-[#172033]">PTE Preparation</a></li>
-              <li><a href="#mock-platform" className="hover:text-[#172033]">Mock Tests &amp; Features</a></li>
-              <li><a href="#pricing" className="hover:text-[#172033]">Pricing</a></li>
+              <li><Link href="/for-institutes" className="hover:text-[#172033]">For Institutes</Link></li>
+              <li><Link href="/features" className="hover:text-[#172033]">Platform Features</Link></li>
+              <li><Link href="/ielts" className="hover:text-[#172033]">IELTS Engine</Link></li>
+              <li><Link href="/pte" className="hover:text-[#172033]">PTE Engine</Link></li>
+              <li><Link href="/pricing" className="hover:text-[#172033]">Institute Plans</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-[#172033] mb-3">
-              Access
+              Portals
             </h4>
             <ul className="space-y-2 text-xs text-[#64748B]">
-              <li><Link href="/login?role=student" className="hover:text-[#172033]">Student Login</Link></li>
+              <li><Link href="/login?role=institute&mode=register" className="hover:text-[#172033]">Register Institute</Link></li>
               <li><Link href="/login?role=institute" className="hover:text-[#172033]">Institute Login</Link></li>
-              <li><Link href="/login?role=institute" className="hover:text-[#172033]">Institute Registration</Link></li>
-              <li><Link href="/student" className="hover:text-[#172033]">Student Dashboard</Link></li>
-              <li><Link href="/institute" className="hover:text-[#172033]">Institute Dashboard</Link></li>
+              <li><Link href="/login?role=student" className="hover:text-[#172033]">Student Login (via Institute)</Link></li>
             </ul>
           </div>
 
@@ -56,10 +56,10 @@ export function MarketingFooter() {
               Company
             </h4>
             <ul className="space-y-2 text-xs text-[#64748B]">
-              <li><a href="#contact" className="hover:text-[#172033]">Contact</a></li>
-              <li><a href="#faq" className="hover:text-[#172033]">FAQ</a></li>
-              <li><a href="#faq" className="hover:text-[#172033]">Privacy Policy</a></li>
-              <li><a href="#faq" className="hover:text-[#172033]">Terms &amp; Conditions</a></li>
+              <li><Link href="/contact" className="hover:text-[#172033]">Contact &amp; Demo</Link></li>
+              <li><Link href="/contact#faq" className="hover:text-[#172033]">FAQ</Link></li>
+              <li><Link href="/privacy" className="hover:text-[#172033]">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-[#172033]">Terms &amp; Conditions</Link></li>
             </ul>
           </div>
         </div>

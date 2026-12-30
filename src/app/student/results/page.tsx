@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { CheckCircle2, Clock, Eye, MinusCircle, XCircle } from "lucide-react";
-import { PortalShell } from "@/components/PortalShell";
+import { StudentShell } from "@/components/student-dashboard/StudentShell";
 import { Modal } from "@/components/ui/Modal";
 import { useApp } from "@/context/AppContext";
 import type { TestAttempt } from "@/types";
@@ -56,9 +56,9 @@ export default function StudentResultsPage() {
     : [];
 
   return (
-    <PortalShell
-      role="student"
-      title="My Results & Analytics"
+    <StudentShell
+      activeKey="statistics"
+      title="Statistics"
       subtitle="Track subject-wise mastery and inspect detailed answer explanations"
     >
       <div className="grid lg:grid-cols-12 gap-6 mb-6">
@@ -290,6 +290,6 @@ export default function StudentResultsPage() {
           })}
         </div>
       </Modal>
-    </PortalShell>
+    </StudentShell>
   );
 }

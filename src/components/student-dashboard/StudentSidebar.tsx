@@ -57,6 +57,8 @@ export interface StudentSidebarProps {
   onToggleCollapse: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  instituteName?: string;
+  instituteCode?: string;
 }
 
 export function StudentSidebar({
@@ -66,6 +68,8 @@ export function StudentSidebar({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
+  instituteName = "Global IELTS & PTE Academy",
+  instituteCode = "GIP2026",
 }: StudentSidebarProps) {
   const renderSection = (title: string, items: MenuItem[], isMobile = false) => (
     <div className="space-y-1">
@@ -168,8 +172,8 @@ export function StudentSidebar({
         ) : (
           <div className="p-3 border-t border-[#E5EAF1]">
             <div className="rounded-lg bg-[#F5F7FA] border border-[#E5EAF1] px-3 py-2">
-              <p className="text-[11px] font-medium text-[#172033]">Global IELTS &amp; PTE Academy</p>
-              <p className="text-[10px] font-mono text-[#64748B]">Code: GIP2026</p>
+              <p className="text-[11px] font-medium text-[#172033] truncate">{instituteName}</p>
+              <p className="text-[10px] font-mono text-[#64748B]">Code: {instituteCode}</p>
             </div>
           </div>
         )}

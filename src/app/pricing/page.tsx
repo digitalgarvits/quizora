@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,89 +14,41 @@ import {
   Sparkles,
 } from "lucide-react";
 import { PublicPageShell } from "@/components/marketing/SiteShell";
-import { PRICING_CATEGORIES } from "@/data/marketing";
+import { INITIAL_SUBSCRIPTION_PLANS } from "@/data/platform-seed";
+import { loadPlans } from "@/lib/platform-store";
+import type { SubscriptionPlanDef } from "@/types/platform";
 import { cn } from "@/lib/utils";
-
-type PricingTab = keyof typeof PRICING_CATEGORIES;
-
-interface MatrixRow {
-  label: string;
-  col1: string | boolean;
-  col2: string | boolean;
-  col3: string | boolean;
-}
-
-const COMPARISON_MATRICES: Record<PricingTab, { headers: [string, string, string]; rows: MatrixRow[] }> = {
-  institute: {
-    headers: ["Institute Starter", "Institute Growth", "Enterprise Academy"],
-    rows: [
-      { label: "Active Students", col1: "Up to 100", col2: "Up to 1,000", col3: "Unlimited" },
-      { label: "IELTS & PTE Question Banks", col1: true, col2: true, col3: true },
-      { label: "Batch & Student Assignments", col1: true, col2: true, col3: true },
-      { label: "Custom Institute Logo & Colours", col1: true, col2: true, col3: true },
-      { label: "Dedicated Subdomain (abc.quizora.com)", col1: false, col2: true, col3: true },
-      { label: "CSV Result Exports & Analytics", col1: "Basic", col2: "Advanced", col3: "Multi-Branch" },
-      { label: "Staff / Faculty Accounts", col1: "2 Admins", col2: "10 Admins", col3: "Unlimited" },
-      { label: "Onboarding Support", col1: "Email", col2: "Priority", col3: "Dedicated Manager" },
-    ],
-  },
-  ielts: {
-    headers: ["IELTS Starter", "IELTS Complete", "IELTS Guided"],
-    rows: [
-      { label: "Academic & General Training", col1: true, col2: true, col3: true },
-      { label: "Listening & Reading Sectionals", col1: true, col2: true, col3: true },
-      { label: "Full-Length Timed Mock Tests", col1: "5 Mocks", col2: "20 Mocks", col3: "40 Mocks" },
-      { label: "Writing Task 1 & 2 Library", col1: false, col2: true, col3: true },
-      { label: "Speaking Cue Card Sets", col1: false, col2: true, col3: true },
-      { label: "Demo Feedback Checklist UI", col1: false, col2: false, col3: true },
-      { label: "Attempt History & Progress Log", col1: true, col2: true, col3: true },
-    ],
-  },
-  pte: {
-    headers: ["PTE Starter", "PTE Complete", "PTE Intensive"],
-    rows: [
-      { label: "Read Aloud & Repeat Sentence", col1: true, col2: true, col3: true },
-      { label: "Fill in the Blanks & Re-order", col1: true, col2: true, col3: true },
-      { label: "Full-Length PTE Mock Tests", col1: "5 Mocks", col2: "20 Mocks", col3: "40 Mocks" },
-      { label: "Summarize Spoken / Written Text", col1: false, col2: true, col3: true },
-      { label: "Write From Dictation Speed Packs", col1: false, col2: false, col3: true },
-      { label: "Skill-Wise Score Trend Charts", col1: "Basic", col2: "Detailed", col3: "Detailed" },
-      { label: "Timing History per Attempt", col1: true, col2: true, col3: true },
-    ],
-  },
-};
 
 const PRICING_FAQS = [
   {
+    q: "Can individual students purchase a plan directly from Quizora?",
+    a: "No. Quizora licenses white-label examination software exclusively to coaching institutes. Once approved by Super Admin, each institute purchases a plan and adds/manages its own students inside its branded portal.",
+  },
+  {
+    q: "Are both IELTS and PTE included in every Institute plan?",
+    a: "Yes. Every plan created by Quizora supports IELTS Academic, IELTS General Training, and PTE Academic mock tests, batches, student fee tracking, and complaints.",
+  },
+  {
+    q: "How do subdomain and custom domain branding work?",
+    a: "Plans with Subdomain enabled let you launch on yourinstitute.quizora.com. Plans with Custom Domain enabled let you connect your own web address (e.g., portal.youracademy.com) with your logo and brand colours.",
+  },
+  {
     q: "Are these live prices or demo figures?",
-    a: "All prices and annual discount calculations shown on this page are illustrative dummy figures for product preview purposes only. No live billing or payment checkout is active.",
+    a: "Prices shown are pulled from the Super Admin plan catalog for demonstration purposes. No live billing or payment checkout is active in Step 1.",
   },
   {
-    q: "Can coaching institutes run both IELTS and PTE on one plan?",
-    a: "Yes. Every Institute Software plan supports both IELTS (Academic & General Training) and PTE Academic modules inside one unified management dashboard.",
-  },
-  {
-    q: "What is included with a dedicated subdomain?",
-    a: "On Growth and Enterprise plans, institutes can present students with a branded portal address such as abc.quizora.com featuring their own logo, colours, and tests.",
-  },
-  {
-    q: "Can we upgrade as our student batches grow?",
-    a: "Yes. Institutes can start with a smaller student limit and move to a higher tier or custom multi-branch setup as enrollments expand.",
+    q: "What happens after our institute registers?",
+    a: "Your institute signup enters a Super Admin approval queue. Once approved, you unlock your white-label portal with the exact limits and features of your purchased plan.",
   },
 ];
 
-function computeDisplayPrice(rawPrice: string, annual: boolean): { display: string; annualNote?: string } {
-  if (rawPrice === "Custom" || !rawPrice.startsWith("$")) {
-    return { display: rawPrice };
-  }
-  const monthly = Number(rawPrice.replace("$", ""));
-  if (Number.isNaN(monthly)) return { display: rawPrice };
+function computePrice(monthly: number, annual: boolean): { display: string; note?: string } {
   if (!annual) return { display: `$${monthly}` };
   const discounted = Math.round(monthly * 0.8);
-  const savedPerYear = (monthly - discounted) * 12;
+  const saved = (monthly - discounted) * 12;
   return {
     display: `$${discounted}`,
-    annualNote: `Billed $${discounted * 12}/yr (save $${savedPerYear}/yr)`,
+    note: `Billed $${discounted * 12}/yr (save $${saved}/yr)`,
   };
 }
 
@@ -115,16 +67,23 @@ function MatrixCell({ value }: { value: string | boolean }) {
 }
 
 export default function PricingPage() {
-  const [tab, setTab] = useState<PricingTab>("institute");
+  const [plans, setPlans] = useState<SubscriptionPlanDef[]>(
+    INITIAL_SUBSCRIPTION_PLANS.filter((p) => p.status === "Active")
+  );
   const [annual, setAnnual] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const tiers = PRICING_CATEGORIES[tab];
-  const matrix = COMPARISON_MATRICES[tab];
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const active = loadPlans().filter((p) => p.status === "Active");
+      if (active.length > 0) setPlans(active);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
 
   return (
     <PublicPageShell>
-      {/* 1. Centered Executive Pricing Hero */}
+      {/* 1. Centered B2B Institute Pricing Hero */}
       <section className="bg-[#F0F5FF] border-b border-[#DCE6F7] pb-24 pt-12 lg:pt-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
           <nav
@@ -135,200 +94,328 @@ export default function PricingPage() {
               Home
             </Link>
             <ChevronRight className="h-3.5 w-3.5" />
-            <span className="text-[#3157C8]">Pricing</span>
+            <span className="text-[#3157C8]">Institute Plans</span>
           </nav>
 
           <div className="mb-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4E0F5] bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#3157C8]">
               <Sparkles className="h-3.5 w-3.5" />
-              Illustrative Demo Pricing
+              B2B Software for Coaching Institutes Only
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-[-0.025em] leading-[1.12] text-[#0B1F4D]">
-            Simple, Predictable Plans for{" "}
-            <span className="text-[#3157C8]">IELTS &amp; PTE.</span>
+            White-Label SaaS Plans for{" "}
+            <span className="text-[#3157C8]">IELTS &amp; PTE Institutes.</span>
           </h1>
           <p className="mt-4 text-[15px] sm:text-base text-[#475569] leading-relaxed max-w-2xl mx-auto">
-            Choose a plan tailored for your coaching institute or individual exam preparation.
-            Figures shown below are illustrative examples for frontend preview—no live billing is active.
+            We sell Quizora exclusively to coaching institutes. Pick a plan created by our platform
+            owner, get approved, and manage all your students, fees, tests, and results under your
+            own brand.
           </p>
 
-          {/* Controls: Audience Tabs + Billing Toggle */}
-          <div className="mt-8 flex flex-col items-center gap-5">
-            <div className="inline-flex flex-wrap justify-center rounded-xl border border-[#D4E0F5] bg-white p-1 shadow-xs gap-1">
-              {(
-                [
-                  { key: "institute", label: "Institute Software" },
-                  { key: "ielts", label: "IELTS Preparation" },
-                  { key: "pte", label: "PTE Preparation" },
-                ] as const
-              ).map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setTab(item.key)}
-                  className={cn(
-                    "rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
-                    tab === item.key
-                      ? "bg-[#0B1F4D] text-white"
-                      : "text-[#475569] hover:text-[#0B1F4D]"
-                  )}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="inline-flex items-center gap-3 text-xs sm:text-sm font-medium">
-              <button
-                type="button"
-                onClick={() => setAnnual(false)}
+          {/* Monthly / Annual Billing Toggle */}
+          <div className="mt-8 inline-flex items-center gap-3 text-xs sm:text-sm font-medium bg-white border border-[#D4E0F5] rounded-xl px-4 py-2 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setAnnual(false)}
+              className={cn(
+                "cursor-pointer transition-colors",
+                !annual ? "text-[#0B1F4D] font-bold" : "text-[#64748B]"
+              )}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={annual}
+              aria-label="Toggle annual billing"
+              onClick={() => setAnnual((v) => !v)}
+              className={cn(
+                "relative h-6 w-11 rounded-full transition-colors cursor-pointer",
+                annual ? "bg-[#3157C8]" : "bg-[#CBD5E1]"
+              )}
+            >
+              <span
                 className={cn(
-                  "cursor-pointer transition-colors",
-                  !annual ? "text-[#0B1F4D] font-bold" : "text-[#64748B]"
+                  "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
+                  annual ? "left-[22px]" : "left-0.5"
                 )}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={annual}
-                aria-label="Toggle annual billing"
-                onClick={() => setAnnual((v) => !v)}
-                className={cn(
-                  "relative h-6 w-11 rounded-full transition-colors cursor-pointer",
-                  annual ? "bg-[#3157C8]" : "bg-[#CBD5E1]"
-                )}
-              >
-                <span
-                  className={cn(
-                    "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
-                    annual ? "left-[22px]" : "left-0.5"
-                  )}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => setAnnual(true)}
-                className={cn(
-                  "inline-flex items-center gap-2 cursor-pointer transition-colors",
-                  annual ? "text-[#0B1F4D] font-bold" : "text-[#64748B]"
-                )}
-              >
-                Annual
-                <span className="rounded-full bg-[#ECFDF5] border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-[#16A36A]">
-                  Save 20%
-                </span>
-              </button>
-            </div>
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnnual(true)}
+              className={cn(
+                "inline-flex items-center gap-2 cursor-pointer transition-colors",
+                annual ? "text-[#0B1F4D] font-bold" : "text-[#64748B]"
+              )}
+            >
+              Annual
+              <span className="rounded-full bg-[#ECFDF5] border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-[#16A36A]">
+                Save 20%
+              </span>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* 2. Elevated Pricing Cards overlapping Hero */}
+      {/* 2. Elevated Live Institute Plan Cards */}
       <section className="relative z-10 -mt-14 pb-16 bg-transparent">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-3 gap-6 items-stretch">
-            {tiers.map((tier) => {
-              const priceInfo = computeDisplayPrice(tier.price, annual);
+          <div
+            className={cn(
+              "grid gap-6 items-stretch",
+              plans.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : "md:grid-cols-3"
+            )}
+          >
+            {plans.map((plan, idx) => {
+              const featured = idx === 1 || (plans.length === 1 && idx === 0);
+              const priceInfo = computePrice(plan.priceMonthly, annual);
               return (
                 <div
-                  key={tier.name}
+                  key={plan.id}
                   className={cn(
-                    "relative rounded-2xl bg-white p-7 flex flex-col transition-all",
-                    tier.featured
+                    "relative rounded-2xl bg-white p-7 flex flex-col justify-between transition-all",
+                    featured
                       ? "border-2 border-[#3157C8] shadow-[0_24px_48px_-20px_rgba(49,87,200,0.3)] md:-translate-y-2"
                       : "border border-[#E5EAF1] shadow-[0_12px_30px_-18px_rgba(11,31,77,0.14)]"
                   )}
                 >
-                  {tier.featured && (
+                  {featured && (
                     <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#3157C8] px-3.5 py-1 text-[11px] font-semibold text-white shadow-sm">
                       Most Popular
                     </span>
                   )}
 
-                  <div className="space-y-1.5">
-                    <h2 className="text-lg font-bold text-[#0B1F4D]">{tier.name}</h2>
-                    <p className="text-xs text-[#64748B] leading-relaxed min-h-[34px]">
-                      {tier.desc}
-                    </p>
-                  </div>
+                  <div>
+                    <div className="space-y-1.5">
+                      <h2 className="text-lg font-bold text-[#0B1F4D]">{plan.name}</h2>
+                      <p className="text-xs text-[#64748B]">
+                        Up to {plan.maxStudents.toLocaleString()} students ·{" "}
+                        {plan.maxTests.toLocaleString()} tests
+                      </p>
+                    </div>
 
-                  <div className="mt-5 pb-5 border-b border-[#E5EAF1]">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl font-bold tracking-tight text-[#0B1F4D] tabular-nums">
-                        {priceInfo.display}
-                      </span>
-                      {tier.period && (
-                        <span className="text-xs font-medium text-[#64748B]">{tier.period}</span>
+                    <div className="mt-5 pb-5 border-b border-[#E5EAF1]">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-4xl font-bold tracking-tight text-[#0B1F4D] tabular-nums">
+                          {priceInfo.display}
+                        </span>
+                        <span className="text-xs text-[#64748B]">/ month</span>
+                      </div>
+                      {priceInfo.note && (
+                        <p className="mt-1 text-[11px] font-medium text-[#16A36A]">
+                          {priceInfo.note}
+                        </p>
                       )}
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-[#16A36A] min-h-[16px]">
-                      {priceInfo.annualNote ?? "Illustrative demo pricing"}
-                    </p>
+
+                    <ul className="mt-5 space-y-2.5 text-xs text-[#334155]">
+                      {plan.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2">
+                          <Check className="h-4 w-4 text-[#16A36A] shrink-0 mt-0.5" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                      <li className="flex items-start gap-2">
+                        <Check
+                          className={cn(
+                            "h-4 w-4 shrink-0 mt-0.5",
+                            plan.customSubdomain ? "text-[#16A36A]" : "text-[#CBD5E1]"
+                          )}
+                        />
+                        <span className={!plan.customSubdomain ? "text-[#94A3B8] line-through" : ""}>
+                          Free Quizora Subdomain
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check
+                          className={cn(
+                            "h-4 w-4 shrink-0 mt-0.5",
+                            plan.customDomainAllowed ? "text-[#16A36A]" : "text-[#CBD5E1]"
+                          )}
+                        />
+                        <span
+                          className={
+                            !plan.customDomainAllowed ? "text-[#94A3B8] line-through" : ""
+                          }
+                        >
+                          Custom Domain (White-Label)
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check
+                          className={cn(
+                            "h-4 w-4 shrink-0 mt-0.5",
+                            plan.analyticsExportsAllowed ? "text-[#16A36A]" : "text-[#CBD5E1]"
+                          )}
+                        />
+                        <span
+                          className={
+                            !plan.analyticsExportsAllowed ? "text-[#94A3B8] line-through" : ""
+                          }
+                        >
+                          CSV Exports &amp; Analytics
+                        </span>
+                      </li>
+                    </ul>
                   </div>
 
-                  <ul className="mt-5 space-y-3 text-sm text-[#334155] flex-1">
-                    {tier.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5">
-                        <span className="mt-0.5 h-4 w-4 rounded-full bg-[#EFF3FC] text-[#3157C8] flex items-center justify-center shrink-0">
-                          <Check className="h-3 w-3" strokeWidth={2.5} />
-                        </span>
-                        <span className="text-[13px]">{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-
                   <Link
-                    href={tier.href}
+                    href="/login?role=institute&mode=register"
                     className={cn(
-                      "mt-7 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-colors",
-                      tier.featured
+                      "mt-7 w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-colors",
+                      featured
                         ? "bg-[#3157C8] text-white hover:bg-[#2646A8]"
-                        : "border border-[#E5EAF1] bg-[#F5F7FA] text-[#0B1F4D] hover:bg-[#EBF0F7]"
+                        : "bg-[#F0F5FF] text-[#0B1F4D] border border-[#D4E0F5] hover:bg-[#E1E8FA]"
                     )}
                   >
-                    {tier.cta}
+                    Register Institute
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               );
             })}
           </div>
+
+          <p className="mt-6 text-center text-xs text-[#64748B]">
+            Demo notice: plans sync directly from Super Admin → Plans. No live payment gateway is
+            connected yet.
+          </p>
         </div>
       </section>
 
-      {/* 3. Trust Highlights */}
-      <section className="py-10 bg-white border-y border-[#E5EAF1]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6">
+      {/* 3. Feature Comparison Table (Generated dynamically from Super Admin plans) */}
+      <section className="py-16 bg-[#F5F7FA] border-y border-[#E5EAF1]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F4D]">
+              Compare Institute Features
+            </h2>
+            <p className="text-sm text-[#64748B] mt-1.5">
+              Every plan includes IELTS &amp; PTE exam management. Higher tiers unlock scaling limits
+              and white-label domain capabilities.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#E5EAF1] bg-white overflow-x-auto shadow-xs">
+            <table className="w-full text-sm text-left min-w-[600px]">
+              <thead className="bg-[#F8FAFC] border-b border-[#E5EAF1]">
+                <tr>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    Feature
+                  </th>
+                  {plans.map((p) => (
+                    <th key={p.id} className="px-6 py-4 text-center text-xs font-bold text-[#0B1F4D]">
+                      {p.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5EAF1] text-xs">
+                <tr>
+                  <td className="px-6 py-3.5 font-medium text-[#172033]">Maximum Students</td>
+                  {plans.map((p) => (
+                    <td key={p.id} className="px-6 py-3.5 text-center">
+                      <MatrixCell value={p.maxStudents.toLocaleString()} />
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium text-[#172033]">Maximum Tests</td>
+                  {plans.map((p) => (
+                    <td key={p.id} className="px-6 py-3.5 text-center">
+                      <MatrixCell value={p.maxTests.toLocaleString()} />
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium text-[#172033]">
+                    IELTS &amp; PTE Test Management
+                  </td>
+                  {plans.map((p) => (
+                    <td key={p.id} className="px-6 py-3.5 text-center">
+                      <MatrixCell value={true} />
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium text-[#172033]">
+                    Student Fees &amp; Complaints Desk
+                  </td>
+                  {plans.map((p) => (
+                    <td key={p.id} className="px-6 py-3.5 text-center">
+                      <MatrixCell value={true} />
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium text-[#172033]">
+                    Free Subdomain (name.quizora.com)
+                  </td>
+                  {plans.map((p) => (
+                    <td key={p.id} className="px-6 py-3.5 text-center">
+                      <MatrixCell value={p.customSubdomain} />
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium text-[#172033]">
+                    Custom Domain (portal.youracademy.com)
+                  </td>
+                  {plans.map((p) => (
+                    <td key={p.id} className="px-6 py-3.5 text-center">
+                      <MatrixCell value={Boolean(p.customDomainAllowed)} />
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium text-[#172033]">
+                    CSV Exports &amp; Analytics
+                  </td>
+                  {plans.map((p) => (
+                    <td key={p.id} className="px-6 py-3.5 text-center">
+                      <MatrixCell value={Boolean(p.analyticsExportsAllowed)} />
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Trust Highlights */}
+      <section className="py-12 bg-white border-b border-[#E5EAF1]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6">
           {[
             {
+              icon: Building2,
+              title: "Institute-Only Licensing",
+              desc: "We partner directly with coaching centres. You own the relationship with your students.",
+            },
+            {
               icon: ShieldCheck,
-              title: "Transparent Demo Structure",
-              desc: "Clear tier limits with zero hidden fees for batch assignments or mock exams.",
+              title: "Super Admin Approval",
+              desc: "Every new institute signup is verified and approved before portal access is enabled.",
             },
             {
               icon: Globe,
-              title: "Dedicated Institute Branding",
-              desc: "Keep students inside your own logo, colour palette, and portal subdomain.",
-            },
-            {
-              icon: Building2,
-              title: "Scales Across Branches",
-              desc: "Start with one IELTS/PTE cohort and expand smoothly as your institute grows.",
+              title: "White-Label Ready",
+              desc: "Upload your logo, pick your brand colours, and launch on your subdomain or custom domain.",
             },
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="flex items-start gap-3.5">
-                <span className="h-10 w-10 rounded-xl bg-[#EFF3FC] text-[#3157C8] flex items-center justify-center shrink-0">
-                  <Icon className="h-5 w-5" />
+              <div key={item.title} className="flex items-start gap-3">
+                <span className="h-9 w-9 rounded-lg bg-[#EFF3FC] text-[#3157C8] flex items-center justify-center shrink-0">
+                  <Icon className="h-4 w-4" />
                 </span>
                 <div>
                   <h3 className="text-sm font-bold text-[#0B1F4D]">{item.title}</h3>
-                  <p className="text-xs text-[#64748B] mt-1 leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             );
@@ -336,130 +423,35 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* 4. Full Feature Comparison Matrix */}
-      <section className="py-16 bg-[#F5F7FA] border-b border-[#E5EAF1]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#3157C8]">
-              Side-by-Side Comparison
-            </p>
-            <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#0B1F4D]">
-              Compare All{" "}
-              {tab === "institute"
-                ? "Institute Software"
-                : tab === "ielts"
-                ? "IELTS Preparation"
-                : "PTE Preparation"}{" "}
-              Features
-            </h2>
-          </div>
-
-          <div className="rounded-2xl border border-[#E5EAF1] bg-white overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-xs uppercase tracking-wider text-[#64748B]">
-                  <tr>
-                    <th className="px-6 py-4 font-semibold min-w-[220px]">Feature</th>
-                    <th className="px-6 py-4 font-semibold text-center text-[#0B1F4D]">
-                      {matrix.headers[0]}
-                    </th>
-                    <th className="px-6 py-4 font-semibold text-center text-[#3157C8] bg-[#EFF3FC]/60">
-                      {matrix.headers[1]}
-                    </th>
-                    <th className="px-6 py-4 font-semibold text-center text-[#0B1F4D]">
-                      {matrix.headers[2]}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E5EAF1]">
-                  {matrix.rows.map((row) => (
-                    <tr key={row.label} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-6 py-3.5 text-xs sm:text-sm font-medium text-[#172033]">
-                        {row.label}
-                      </td>
-                      <td className="px-6 py-3.5 text-center">
-                        <MatrixCell value={row.col1} />
-                      </td>
-                      <td className="px-6 py-3.5 text-center bg-[#EFF3FC]/30">
-                        <MatrixCell value={row.col2} />
-                      </td>
-                      <td className="px-6 py-3.5 text-center">
-                        <MatrixCell value={row.col3} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Multi-Branch Custom Banner */}
-      <section className="py-14 bg-white border-b border-[#E5EAF1]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-[#0B1F4D] text-white p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="max-w-xl space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-200">
-                Multi-Branch Coaching Networks
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Need a Custom Enterprise Setup?
-              </h2>
-              <p className="text-sm text-blue-100/85">
-                Get dedicated onboarding, multi-campus reporting, custom subdomains, and tailored
-                student capacity for large IELTS &amp; PTE academies.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4D] hover:bg-blue-50"
-              >
-                Talk to Our Team
-                <ArrowRight className="h-4 w-4 text-[#3157C8]" />
-              </Link>
-              <Link
-                href="/for-institutes"
-                className="inline-flex items-center rounded-xl border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-              >
-                View Features
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Pricing FAQ */}
-      <section className="py-14 bg-[#F5F7FA]">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#3157C8]">FAQ</p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[#0B1F4D]">
-              Pricing Questions
-            </h2>
-          </div>
-          <div className="divide-y divide-[#E5EAF1] rounded-2xl border border-[#E5EAF1] bg-white">
+      {/* 5. Pricing FAQ */}
+      <section className="py-16 bg-white">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-[#0B1F4D] text-center mb-8">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-3">
             {PRICING_FAQS.map((faq, idx) => {
-              const open = openFaq === idx;
+              const isOpen = openFaq === idx;
               return (
-                <div key={faq.q}>
+                <div
+                  key={faq.q}
+                  className="rounded-xl border border-[#E5EAF1] bg-[#F8FAFC] overflow-hidden"
+                >
                   <button
                     type="button"
-                    onClick={() => setOpenFaq(open ? null : idx)}
-                    aria-expanded={open}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[#0B1F4D] hover:bg-[#F8FAFC] cursor-pointer"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left text-sm font-semibold text-[#0B1F4D] cursor-pointer"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
                       className={cn(
                         "h-4 w-4 text-[#64748B] shrink-0 transition-transform",
-                        open && "rotate-180"
+                        isOpen && "rotate-180"
                       )}
                     />
                   </button>
-                  {open && (
-                    <p className="px-5 pb-4 text-sm text-[#64748B] leading-relaxed">{faq.a}</p>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-xs text-[#475569] leading-relaxed">{faq.a}</div>
                   )}
                 </div>
               );

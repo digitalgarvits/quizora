@@ -64,17 +64,17 @@ export default function FeaturesPage() {
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  href="/student/listening/ielts-listen-cam-style-1"
+                  href="/login?role=institute&mode=register"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#3157C8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2646A8] transition-colors"
                 >
-                  Try Listening Mock Player
+                  Register Your Institute
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/institute/tests"
+                  href="/pricing"
                   className="inline-flex items-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4D] hover:bg-slate-50 transition-colors"
                 >
-                  Open Teacher Test Studio
+                  View Institute Plans
                 </Link>
               </div>
             </div>
@@ -382,25 +382,25 @@ export default function FeaturesPage() {
           <div className="grid md:grid-cols-3 gap-6">
             {[
               {
-                icon: GraduationCap,
-                title: "Student Portal",
-                desc: "Enroll in IELTS & PTE mock tests, run timed exams, review scorecards, and track weekly progress.",
-                href: "/student",
-                cta: "Preview Student Portal",
+                icon: Building2,
+                title: "Institute Admin Portal",
+                desc: "Manage students, tuition fees, assigned tests, complaints, results, and custom white-label domain settings.",
+                href: "/login?role=institute&mode=register",
+                cta: "Register Your Institute",
               },
               {
-                icon: Building2,
-                title: "Institute CMS",
-                desc: "Manage students, batches, unified tests, assignments, analytics, and custom white-label branding.",
-                href: "/institute",
-                cta: "Preview Institute CMS",
+                icon: GraduationCap,
+                title: "Branded Student Experience",
+                desc: "Your students log in strictly through accounts you issue — with your logo, colours, and mock tests.",
+                href: "/for-institutes",
+                cta: "See White-Label Branding",
               },
               {
                 icon: ShieldCheck,
-                title: "Super Admin Console",
-                desc: "Oversee coaching institutes, subscription plans, billing invoices, and platform-wide metrics.",
-                href: "/super-admin",
-                cta: "Preview Super Admin",
+                title: "Plan-Based Governance",
+                desc: "Every institute account is verified and approved before launch, with features unlocked per purchased plan.",
+                href: "/pricing",
+                cta: "Compare Institute Plans",
               },
             ].map((item) => {
               const Icon = item.icon;

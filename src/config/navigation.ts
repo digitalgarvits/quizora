@@ -21,11 +21,12 @@ export interface NavConfigItem {
 }
 
 export const PUBLIC_NAV_ITEMS: Array<{ label: string; href: string }> = [
-  { label: "Features", href: "/#features" },
-  { label: "How It Works", href: "/#how-it-works" },
-  { label: "Solutions", href: "/#solutions" },
-  { label: "Pricing", href: "/#pricing" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "IELTS", href: "/ielts" },
+  { label: "PTE", href: "/pte" },
+  { label: "Features", href: "/features" },
+  { label: "For Institutes", href: "/for-institutes" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const STUDENT_NAV_ITEMS: NavConfigItem[] = [

@@ -2,19 +2,27 @@
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Download, Search } from "lucide-react";
+import { Download, Plus, Search, Trash2 } from "lucide-react";
 import { SuperAdminShell } from "@/components/SuperAdminShell";
+import { Modal } from "@/components/ui/Modal";
 import { useApp } from "@/context/AppContext";
 import {
   INITIAL_MANAGED_INSTITUTES,
   INITIAL_SUBSCRIPTION_ORDERS,
+  INITIAL_SUBSCRIPTION_PLANS,
 } from "@/data/platform-seed";
 import {
+  createSubscriptionOrder,
   loadManagedInstitutes,
   loadOrders,
+  loadPlans,
   saveOrders,
 } from "@/lib/platform-store";
-import type { ManagedInstitute, PlatformSubscriptionOrder } from "@/types/platform";
+import type {
+  ManagedInstitute,
+  PlatformSubscriptionOrder,
+  SubscriptionPlanDef,
+} from "@/types/platform";
 import { cn } from "@/lib/utils";
 
 function BillingHistoryContent() {
@@ -24,14 +32,24 @@ function BillingHistoryContent() {
 
   const [orders, setOrders] = useState<PlatformSubscriptionOrder[]>(INITIAL_SUBSCRIPTION_ORDERS);
   const [institutes, setInstitutes] = useState<ManagedInstitute[]>(INITIAL_MANAGED_INSTITUTES);
+  const [plans, setPlans] = useState<SubscriptionPlanDef[]>(INITIAL_SUBSCRIPTION_PLANS);
   const [instituteFilter, setInstituteFilter] = useState(initialInst);
   const [statusFilter, setStatusFilter] = useState<"All" | "Paid" | "Pending" | "Failed">("All");
   const [search, setSearch] = useState("");
+
+  // Add Manual Invoice Modal
+  const [addOpen, setAddOpen] = useState(false);
+  const [invInstCode, setInvInstCode] = useState("GIP2026");
+  const [invPlanId, setInvPlanId] = useState("plan-growth");
+  const [invAmount, setInvAmount] = useState(119);
+  const [invStatus, setInvStatus] = useState<PlatformSubscriptionOrder["status"]>("Paid");
+  const [invDate, setInvDate] = useState("30 Dec 2026");
 
   useEffect(() => {
     const id = window.setTimeout(() => {
       setOrders(loadOrders());
       setInstitutes(loadManagedInstitutes());
+      setPlans(loadPlans());
     }, 0);
     return () => window.clearTimeout(id);
   }, []);
@@ -83,6 +101,34 @@ function BillingHistoryContent() {
     notify("Invoice updated", `Marked invoice as ${nextStatus}.`, "success");
   };
 
+  const handleDeleteOrder = (orderId: string) => {
+    const next = orders.filter((o) => o.id !== orderId);
+    setOrders(next);
+    saveOrders(next);
+    notify("Invoice deleted", "Removed record from billing history.", "info");
+  };
+
+  const handleCreateInvoice = (e: React.FormEvent) => {
+    e.preventDefault();
+    const inst = institutes.find((i) => i.code === invInstCode) || institutes[0];
+    const plan = plans.find((p) => p.id === invPlanId) || plans[0];
+    if (!inst || !plan) return;
+    const created = createSubscriptionOrder({
+      instituteCode: inst.code,
+      instituteName: inst.name,
+      planId: plan.id,
+      planName: plan.name,
+      amount: Number(invAmount) || 0,
+      status: invStatus,
+      date: invDate.trim() || "30 Dec 2026",
+    });
+    const next = [created, ...orders];
+    setOrders(next);
+    saveOrders(next);
+    notify("Invoice recorded", `${created.invoice} added for ${inst.name}.`, "success");
+    setAddOpen(false);
+  };
+
   const handleExportCsv = () => {
     const headers = ["Invoice", "Institute Code", "Institute Name", "Plan", "Amount ($)", "Status", "Date"];
     const rows = filtered.map((o) =>
@@ -120,14 +166,29 @@ function BillingHistoryContent() {
       title="Billing History"
       subtitle="Subscription invoices and payment totals grouped by partner institute"
       actions={
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#3157C8] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2646A8] cursor-pointer"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Export CSV
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setInvInstCode(institutes[0]?.code || "GIP2026");
+              setInvPlanId(plans[0]?.id || "plan-starter");
+              setInvAmount(plans[0]?.priceMonthly ?? 49);
+              setAddOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-white px-3 py-2 text-xs font-semibold text-[#0B1F4D] hover:bg-[#F5F7FA] cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 text-[#3157C8]" />
+            Record Invoice
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#3157C8] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2646A8] cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
+        </>
       }
     >
       <div className="space-y-6">
@@ -271,28 +332,38 @@ function BillingHistoryContent() {
                     <td className="px-5 py-3.5 font-bold text-[#0B1F4D] tabular-nums">
                       ${o.amount}
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <select
-                        value={o.status}
-                        onChange={(e) =>
-                          handleUpdateStatus(
-                            o.id,
-                            e.target.value as PlatformSubscriptionOrder["status"]
-                          )
-                        }
-                        className={cn(
-                          "h-7 rounded-md border px-2 text-[11px] font-semibold cursor-pointer",
-                          o.status === "Paid"
-                            ? "border-emerald-200 bg-[#ECFDF5] text-[#16A36A]"
-                            : o.status === "Pending"
-                            ? "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
-                            : "border-red-200 bg-[#FEF2F2] text-[#DC5555]"
-                        )}
-                      >
-                        <option value="Paid">Paid</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Failed">Failed</option>
-                      </select>
+                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <select
+                          value={o.status}
+                          onChange={(e) =>
+                            handleUpdateStatus(
+                              o.id,
+                              e.target.value as PlatformSubscriptionOrder["status"]
+                            )
+                          }
+                          className={cn(
+                            "h-7 rounded-md border px-2 text-[11px] font-semibold cursor-pointer",
+                            o.status === "Paid"
+                              ? "border-emerald-200 bg-[#ECFDF5] text-[#16A36A]"
+                              : o.status === "Pending"
+                              ? "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
+                              : "border-red-200 bg-[#FEF2F2] text-[#DC5555]"
+                          )}
+                        >
+                          <option value="Paid">Paid</option>
+                          <option value="Pending">Pending</option>
+                          <option value="Failed">Failed</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteOrder(o.id)}
+                          className="p-1.5 rounded-md border border-[#E5EAF1] text-[#64748B] hover:text-[#DC5555] hover:bg-red-50 cursor-pointer"
+                          title="Delete invoice"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -308,6 +379,109 @@ function BillingHistoryContent() {
           </div>
         </div>
       </div>
+
+      {/* Record Manual Invoice Modal */}
+      <Modal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        title="Record Manual Invoice"
+        description="Log an offline bank transfer, cash, or manual adjustment invoice for any institute."
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setAddOpen(false)}
+              className="rounded-lg border border-[#E5EAF1] px-4 py-2 text-xs cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="record-invoice-form"
+              className="rounded-lg bg-[#3157C8] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Save Invoice
+            </button>
+          </>
+        }
+      >
+        <form id="record-invoice-form" onSubmit={handleCreateInvoice} className="space-y-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+              Partner Institute
+            </label>
+            <select
+              value={invInstCode}
+              onChange={(e) => setInvInstCode(e.target.value)}
+              className="h-9 w-full rounded-lg border border-[#E5EAF1] px-3 text-xs"
+            >
+              {institutes.map((i) => (
+                <option key={i.id} value={i.code}>
+                  {i.name} ({i.code})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">Plan</label>
+              <select
+                value={invPlanId}
+                onChange={(e) => {
+                  setInvPlanId(e.target.value);
+                  const pl = plans.find((p) => p.id === e.target.value);
+                  if (pl) setInvAmount(pl.priceMonthly);
+                }}
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-2.5 text-xs"
+              >
+                {plans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                Amount ($)
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={invAmount}
+                onChange={(e) => setInvAmount(Number(e.target.value))}
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-2.5 text-xs"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">Date</label>
+              <input
+                type="text"
+                value={invDate}
+                onChange={(e) => setInvDate(e.target.value)}
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-2.5 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#475569] mb-1">Status</label>
+              <select
+                value={invStatus}
+                onChange={(e) =>
+                  setInvStatus(e.target.value as PlatformSubscriptionOrder["status"])
+                }
+                className="h-9 w-full rounded-lg border border-[#E5EAF1] px-2.5 text-xs"
+              >
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </Modal>
     </SuperAdminShell>
   );
 }

@@ -12,7 +12,7 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
-import { PortalShell } from "@/components/PortalShell";
+import { StudentShell } from "@/components/student-dashboard/StudentShell";
 import { DifficultyBadge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { useApp } from "@/context/AppContext";
@@ -81,9 +81,9 @@ export default function StudentTestsCatalogPage() {
   };
 
   return (
-    <PortalShell
-      role="student"
-      title="Browse & Enroll Tests"
+    <StudentShell
+      activeKey="explore"
+      title="Explore Tests"
       subtitle="Enroll in IELTS & PTE mock exams, sectional tests, and practice quizzes"
       actions={
         <Link
@@ -337,6 +337,6 @@ export default function StudentTestsCatalogPage() {
           </div>
         )}
       </Modal>
-    </PortalShell>
+    </StudentShell>
   );
 }
