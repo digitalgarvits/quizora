@@ -1,0 +1,11 @@
+export { MarketingHeader } from "./MarketingHeader";
+export { HeroSection } from "./HeroSection";
+export { PlatformStatsStrip } from "./PlatformStatsStrip";
+export { IeltsSection } from "./IeltsSection";
+export { PteSection } from "./PteSection";
+export { MockAndEvaluationSections } from "./MockAndEvaluationSections";
+export { StudentAndInstituteSections } from "./StudentAndInstituteSections";
+export { BrandingAndPricingSections } from "./BrandingAndPricingSections";
+export { PricingAndSocialSections } from "./PricingAndSocialSections";
+export { PartnerDemoSection } from "./PartnerDemoSection";
+export { MarketingFooter } from "./MarketingFooter";
